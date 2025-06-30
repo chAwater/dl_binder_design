@@ -64,6 +64,8 @@ parser.add_argument( "-protein_features", type=str, default='full', help='What t
 parser.add_argument( "-omit_AAs", type=str, default='CX', help='A string of all residue types (one letter case-insensitive) that you would not like to use for design. Letters not corresponding to residue types will be ignored (default: CX)' )
 parser.add_argument( "-bias_AA_jsonl", type=str, default='', help='The path to a JSON file containing a dictionary mapping residue one-letter names to the bias for that residue eg. {A: -1.1, F: 0.7} (default: ''; no bias)' )
 parser.add_argument( "-num_connections", type=int, default=48, help='Number of neighbors each residue is connected to. Do not mess around with this argument unless you have a specific set of ProteinMPNN weights which expects a different number of connections. (default: 48)' )
+# parser.add_argument( "-bias_by_res_jsonl", default='', help="Path to dictionary with per position bias.")
+parser.add_argument( "-fix_by_pos_str_dict", type=str, default='{}', help="A string of dict with fixed position and AA.")
 
 args = parser.parse_args( sys.argv[1:] )
 
@@ -149,6 +151,25 @@ class ProteinMPNN_runner():
         self.seqs_per_struct = args.seqs_per_struct
         self.omit_AAs = [ letter for letter in args.omit_AAs.upper() if letter in list(alphabet) ]
 
+        if args.fix_by_pos_str_dict != '{}':
+            # Convert single quotes to double quotes for JSON parsing
+            self.fix_by_pos_dict = json.loads(args.fix_by_pos_str_dict.replace("'", '"'))
+            if self.debug:
+                print(f'Found fix_by_pos_str_dict {self.fix_by_pos_dict}')
+        else:
+            self.fix_by_pos_dict = {}
+
+        self.bias_by_res_dict = None
+
+        # if os.path.isfile(args.bias_by_res_jsonl):
+        #     print(f'Found res bias json file at {args.bias_by_res_jsonl}')
+        #     with open(args.bias_by_res_jsonl, 'r') as json_file:
+        #         json_list = list(json_file)
+        #     for json_str in json_list:
+        #         self.bias_by_res_dict = json.loads(json_str)
+        # else:
+        #     self.bias_by_res_dict = None
+
         # Parse AA bias settings from json
         if os.path.isfile(args.bias_AA_jsonl):
             print(f'Found AA bias json file at {args.bias_AA_jsonl}')
@@ -197,7 +218,34 @@ class ProteinMPNN_runner():
 
         os.remove(pdbfile)
 
-        arg_dict = mpnn_util.set_default_args( self.seqs_per_struct, omit_AAs=self.omit_AAs )
+        if self.fix_by_pos_dict:
+            fixed_chain_id = sample_feats.chains[-1]
+            designed_chain_id = sample_feats.chains[0]
+            org_arr = np.zeros((len(feature_dict[f'seq_chain_{designed_chain_id}']), 21))
+
+            alphabet = 'ACDEFGHIKLMNPQRSTVWYX'
+
+            for pos, aa in self.fix_by_pos_dict.items():
+                pos = int(pos)
+                aa_idx = alphabet.index(aa)
+                if pos > 0:
+                    org_arr[pos-1, aa_idx] = 101.0
+                else:
+                    org_arr[pos, aa_idx] = 101.0
+
+            name_dict = {
+                fixed_chain_id: np.zeros((len(feature_dict[f'seq_chain_{fixed_chain_id}']), 21)),
+                designed_chain_id : org_arr - 1,
+            }
+
+            self.bias_by_res_dict = {
+                pdbfile[:-len('.pdb')] : name_dict,
+            }
+
+            if self.debug:
+                print(f'Bias by positions dict: {fixed_chain_id}: {name_dict[fixed_chain_id].shape[0]}, {designed_chain_id}: {name_dict[designed_chain_id].shape[0]}')
+
+        arg_dict = mpnn_util.set_default_args( self.seqs_per_struct, omit_AAs=self.omit_AAs, bias_by_res_dict=self.bias_by_res_dict )
         arg_dict['temperature'] = self.temperature
 
         masked_chains  = sample_feats.chains[:-1]

@@ -220,7 +220,7 @@ def init_seq_optimize_model(device, hidden_dim, num_layers, backbone_noise, num_
 
    return model
 
-def set_default_args( seq_per_target, omit_AAs=['X'] ):
+def set_default_args( seq_per_target, omit_AAs=['X'], bias_by_res_dict=None ):
 
     #global DECODING_ORDER
     #DECODING_ORDER = decoding_order
@@ -242,7 +242,10 @@ def set_default_args( seq_per_target, omit_AAs=['X'] ):
     retval['tied_positions_dict'] = None
 
     # Per-residue bias option
-    retval['bias_by_res_dict'] = None
+    if bias_by_res_dict is not None:
+      retval['bias_by_res_dict'] = bias_by_res_dict
+    else:
+      retval['bias_by_res_dict'] = None
 
     return retval
 
