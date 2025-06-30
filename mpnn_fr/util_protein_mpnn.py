@@ -255,12 +255,12 @@ def generate_sequences( model, device, feature_dict, arg_dict, masked_chains, vi
         chain_id_dict = { feature_dict['name'] : ( masked_chains, visible_chains ) } # Masked, visible is the order, I think - Nate
 
         X, S, mask, lengths, chain_M, chain_encoding_all, chain_list_list, visible_list_list, masked_list_list, masked_chain_length_list_list, chain_M_pos, omit_AA_mask, residue_idx, dihedral_mask, tied_pos_list_of_lists_list, pssm_coef, pssm_bias, pssm_log_odds_all, bias_by_res_all, tied_beta= tied_featurize(
-                batch_clones, 
-                device, 
-                chain_id_dict, 
-                fixed_positions_dict, 
-                arg_dict['omit_AA_dict'], 
-                arg_dict['tied_positions_dict'], 
+                batch_clones,
+                device,
+                chain_id_dict,
+                fixed_positions_dict,
+                arg_dict['omit_AA_dict'],
+                arg_dict['tied_positions_dict'],
                 arg_dict['pssm_dict'],
                 arg_dict['bias_by_res_dict']
         )

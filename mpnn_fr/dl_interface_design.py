@@ -75,7 +75,7 @@ class sample_features():
     def __init__(self, pose, tag):
         self.pose = pose
         self.tag = os.path.basename(tag).split('.')[0]
-    
+
     def parse_fixed_res(self):
         '''
             Parse which residues are fixed from the residue remarks
@@ -102,7 +102,7 @@ class sample_features():
             self.chains[0]: fixed_list,
             self.chains[1]: []
         }
-    
+
     def thread_mpnn_seq(self, binder_seq):
         '''
         Thread the binder sequence onto the pose being designed
@@ -114,7 +114,7 @@ class sample_features():
             name3 = mpnn_util.aa_1_3[ mut_to ]
             new_res = core.conformation.ResidueFactory.create_residue( rsd_set.name_map( name3 ) )
             self.pose.replace_residue( resi, new_res, True )
-    
+
 
 class ProteinMPNN_runner():
     '''
@@ -218,11 +218,11 @@ class ProteinMPNN_runner():
             bias_AAs_np=self.bias_AAs_np,
             fixed_positions_dict=fixed_positions_dict
         )
-        
-        if self.debug:
-            print(f'Generated sequence(s): {sequences}') 
 
-        print( f"ProteinMPNN generated {len(sequences)} sequences in {int( time.time() - mpnn_t0 )} seconds" ) 
+        if self.debug:
+            print(f'Generated sequence(s): {sequences}')
+
+        print( f"ProteinMPNN generated {len(sequences)} sequences in {int( time.time() - mpnn_t0 )} seconds" )
 
         return sequences
 
@@ -235,7 +235,7 @@ class ProteinMPNN_runner():
         # Iterate though each seq score pair and thread the sequence onto the pose
         # Then write each pose to a pdb file
         prefix = f"{sample_feats.tag}_dldesign"
-        for idx, (seq, score) in enumerate(seqs_scores): 
+        for idx, (seq, score) in enumerate(seqs_scores):
             sample_feats.thread_mpnn_seq(seq)
 
             outtag = f"{prefix}_{idx}"
@@ -276,8 +276,8 @@ class ProteinMPNN_runner():
         t0 = time.time()
 
         print(f"Attempting pose: {tag}")
-        
-        # Load the pose 
+
+        # Load the pose
         pose = self.struct_manager.load_pose(tag)
 
         # Initialize the features
@@ -389,7 +389,7 @@ class StructManager():
 
             pdbfile = os.path.join(self.outpdbdir, tag + '.pdb')
             pose.dump_pdb(pdbfile)
-        
+
         if self.silent:
             struct = self.sfd_out.create_SilentStructOP()
             struct.fill_struct(pose, tag)
@@ -407,11 +407,11 @@ class StructManager():
 
         if self.pdb:
             pose = pose_from_pdb(tag)
-        
+
         if self.silent:
             pose = Pose()
             self.sfd_in.get_structure(tag).fill_pose(pose)
-        
+
         return pose
 
 
@@ -439,7 +439,7 @@ for pdb in struct_manager.iterate():
 
     # We are done with one pdb, record that we finished
     struct_manager.record_checkpoint(pdb)
-    
+
 
 
 
