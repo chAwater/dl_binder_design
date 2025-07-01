@@ -185,7 +185,7 @@ def parse(*,
     full_structure = parser.get_structure('', handle)
     print('The full structure')
     print(full_structure)
-    
+
     first_model_structure = _get_first_model(full_structure)
     print('The first model structure')
     print(first_model_structure)
@@ -203,7 +203,7 @@ def parse(*,
 
     try: # Try catch added by Nate
       header = _get_header(parsed_info)
-    except: header = None 
+    except: header = None
 
     # Determine the protein chains, and their start numbers according to the
     # internal mmCIF numbering scheme (likely but not guaranteed to be 1).
