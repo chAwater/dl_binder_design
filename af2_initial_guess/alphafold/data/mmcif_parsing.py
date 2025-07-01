@@ -19,7 +19,12 @@ from typing import Any, Mapping, Optional, Sequence, Tuple
 
 from absl import logging
 from Bio import PDB
-from Bio.Data import SCOPData
+
+try:
+  from Bio.Data import SCOPData
+except ImportError:
+  from Bio.Data import PDBData as SCOPData
+
 import dataclasses
 
 # Type aliases:
