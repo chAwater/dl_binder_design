@@ -3,10 +3,13 @@ channels:
   - pytorch
   - nvidia
   - conda-forge
+  - https://conda.rosettacommons.org
   - defaults
 dependencies:
   - python=3.11
+  - numpy<2
   - pytorch=2.0
+  - mkl=2024.0
   - biopython
   - ml-collections
   - pyrosetta

@@ -3,9 +3,11 @@ channels:
   - pytorch
   - nvidia
   - conda-forge
+  - https://conda.rosettacommons.org
   - defaults
 dependencies:
   - python=3.11
+  - numpy<2
   - biopython
   - ml-collections
   - ml_dtypes
@@ -14,8 +16,8 @@ dependencies:
   - pyrosetta
   - mock
   - pip:
-    - --find-links https://storage.googleapis.com/jax-releases/jax_cuda_releases.html 
+    - --find-links https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
     - jax[cuda12_pip]==0.4.20
     - jaxlib
-    - dm-haiku
+    - dm-haiku==0.0.13
     - dm-tree
